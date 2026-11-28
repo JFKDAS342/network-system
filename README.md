@@ -33,14 +33,11 @@
 ## Установка и компиляция
 
 ```bash
-# Клонировать репозиторий
 git clone <URL-репозитория>
 cd network-monitor
 
-# Скомпилировать проект
 g++ -std=c++11 -o network_monitor main.cpp ConnectionMonitor.cpp
 
-# Запустить приложение
 ./network_monitor
 
 ```

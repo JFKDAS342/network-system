@@ -1,43 +1,52 @@
-# Монитор сетевых подключений
+# Network System Monitor
 
-Комплексное приложение на C++ для мониторинга сетевых подключений в реальном времени на Linux системах.
+A Linux command-line application written in **C++** for monitoring TCP and UDP network connections.
 
-## Возможности
+## Features
 
-### Мониторинг подключений
+- Inspect active TCP connections and their states.
+- Inspect UDP sockets.
+- Filter connections by protocol, port, and connection state.
+- Sort connection entries by local address, process ID, or state.
+- Display connection statistics grouped by protocol and state.
+- Associate sockets with process IDs and process names where permissions and system information allow.
+- Trace socket inodes through process file descriptors.
 
-- **TCP подключения** - Мониторинг всех активных TCP-соединений с детальной информацией о состоянии
-- **UDP подключения** - Отслеживание UDP-сокетов и связанных процессов
-- **Обновления в реальном времени** - Живой мониторинг с настраиваемыми интервалами обновления
-- **Цветовая кодировка состояний** - Визуальное различие для различных состояний подключений
+## Technology Stack
 
-### Фильтрация и сортировка
+- C++
+- Linux
+- `/proc` filesystem
+- TCP and UDP networking concepts
 
-- **Фильтрация по протоколу** - Просмотр TCP или UDP подключений отдельно
-- **Фильтрация по портам** - Фокусировка на конкретных портах (SSH, HTTP, HTTPS и т.д.)
-- **Фильтрация по состоянию** - Фильтр по состоянию подключения (ESTABLISHED, LISTEN и т.д.)
-- **Несколько вариантов сортировки** - Сортировка по локальному адресу, PID или состоянию подключения
+## Requirements
 
-### Статистика и анализ
+- Linux
+- A C++11-compatible compiler (GCC recommended)
+- Access to the relevant `/proc` entries; additional permissions may be required to inspect processes owned by other users.
 
-- **Статистика подключений** - Обзор общего количества подключений по протоколам и состояниям
-- **Идентификация процессов** - Автоматическое определение PID и имен процессов
-- **Отслеживание inode** - Продвинутое отслеживание сокетов через файловые дескрипторы
+## Build
 
-## Требования
+The repository contains a `Makefile` and separates declarations and implementation into `include/` and `src/`.
 
-- **Операционная система**: Linux
-- **Компилятор**: Совместимый с C++11 (рекомендуется g++)
-- **Права доступа**: Чтение файловой системы `/proc`
-
-## Установка и компиляция
+Build using the repository's Makefile:
 
 ```bash
-git clone <URL-репозитория>
-cd network-monitor
-
-g++ -std=c++11 -o network_monitor main.cpp ConnectionMonitor.cpp
-
-./network_monitor
-
+git clone https://github.com/JFKDAS342/network-system.git
+cd network-system
+make
 ```
+
+Run the executable produced by the Makefile. The exact executable name depends on the current Makefile configuration.
+
+## Implementation Notes
+
+The application reads Linux networking information from `/proc` and resolves socket inode references against process file descriptors. Results can vary depending on kernel version and user permissions.
+
+## Purpose
+
+This project demonstrates Linux-specific system programming, process inspection, network connection monitoring, and working with TCP/UDP socket metadata.
+
+## Author
+
+[JFKDAS342](https://github.com/JFKDAS342)

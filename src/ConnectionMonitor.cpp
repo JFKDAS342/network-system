@@ -21,9 +21,9 @@ string ConnectionMonitor::hexToIP(const string &hex_Ip)
     {
         return "0.0.0.0";
     }
-    // преобразуем hex number
+    
     uint32_t ip = stoul(hex_Ip, nullptr, 16);
-    // конвертируем из little - endian in big-order(network order)
+    
     uint32_t normalized_ip = (ip >> 24) | ((ip >> 8) & 0x0000FF00) | ((ip << 8) & 0x00FF0000) | (ip << 24);
 
     struct in_addr addr;
@@ -91,7 +91,7 @@ int ConnectionMonitor::findPIDByinode(unsigned long inode)
             long pid = strtol(entry->d_name, &endptr, 10);
             if (*endptr == '\0' && pid > 0)
             {
-                // we check dir fd for process
+                
                 string fd_path = string("/proc/") + entry->d_name + "/fd"; //
                 DIR *fd_dir = opendir(fd_path.c_str());
                 if (fd_dir)
@@ -109,7 +109,7 @@ int ConnectionMonitor::findPIDByinode(unsigned long inode)
                             if (len != -1)
                             {
                                 link_target[len] = '\0';
-                                // Проверяем, содержит ли ссылка нужный inode
+                                
                                 string target_str = link_target;
                                 string inode_pattern = "socket:[" + to_string(inode) + "]";
                                 if (target_str.find(inode_pattern) != string::npos)
@@ -136,7 +136,7 @@ string ConnectionMonitor::getProcessName(int pid)
     {
         return "unknown";
     }
-    // пробуем прочитать из /proc/pid/comm
+    
     string comm_path = "/proc/" + to_string(pid) + "/comm";
     ifstream comm_file(comm_path);
     if (comm_file.is_open())
@@ -149,7 +149,7 @@ string ConnectionMonitor::getProcessName(int pid)
         }
     }
 
-    // если не получилось прочитать, читаем из /proc/pid/status
+   
     string status_path = "/proc/" + to_string(pid) + "/status";
     ifstream status_file(status_path);
     if (status_file.is_open())
@@ -216,23 +216,23 @@ vector<NetworkConnection> ConnectionMonitor::getTCPConnections()
             continue;
         conn.state = getStateName(token);
 
-        // пропускаем tx/rx
+        
         if (!(iss >> token))
-            continue; // tx_q
-        if (!(iss >> token))
-            continue; // rx_q
-        // пропуск таймеров
-        if (!(iss >> token))
-            continue; // tr
-        if (!(iss >> token))
-            continue; // tm->when
-        if (!(iss >> token))
-            continue; // retrnsmt
-
-        // UID
+            continue; 
         if (!(iss >> token))
             continue;
-        // пропуск timeout
+        
+        if (!(iss >> token))
+            continue;
+        if (!(iss >> token))
+            continue;
+        if (!(iss >> token))
+            continue;
+
+        
+        if (!(iss >> token))
+            continue;
+        
         if (!(iss >> token))
             continue;
 
@@ -240,7 +240,7 @@ vector<NetworkConnection> ConnectionMonitor::getTCPConnections()
             continue;
         conn.inode = stoul(token);
 
-        // получение PID and Name process
+        
         conn.pid = findPIDByinode(conn.inode);
         conn.process_name = getProcessName(conn.pid);
 
@@ -269,7 +269,7 @@ vector<NetworkConnection> ConnectionMonitor::getUDPConnections()
         NetworkConnection conn;
         conn.protocol = "UDP";
         conn.state = "UDP";
-        // пропускаем номер строки
+        
         if (!(iss >> token))
             continue;
 
@@ -295,10 +295,10 @@ vector<NetworkConnection> ConnectionMonitor::getUDPConnections()
         string remote_port_hex = token.substr(colon_pos + 1);
         conn.remote_address = hexToIP(remote_ip_hex) + ":" + to_string(hexToPort(remote_port_hex));
 
-        // состояние(для UDP оно всегда 07)
+        
         if (!(iss >> token))
             continue;
-        // пропускаем tx/rx и тп поля
+        
         for (int i = 0; i < 7; i++)
         {
             if (!(iss >> token))
@@ -412,8 +412,7 @@ void ConnectionMonitor::realTimeMonitoring(int duration_second, int refresh_inte
     {
         cycle++;
 
-        // Очищаем экран
-        cout << "\033[2J\033[1;1H"; // ANSI escape codes для очистки
+        cout << "\033[2J\033[1;1H";
 
         auto current_time = chrono::steady_clock::now();
         auto elapsed = chrono::duration_cast<chrono::seconds>(current_time - start_time).count();
@@ -428,9 +427,9 @@ void ConnectionMonitor::realTimeMonitoring(int duration_second, int refresh_inte
         cout << "Refresh interval: " << refresh_interval << "s" << endl;
         cout << string(60, '=') << endl;
 
-        // Получаем и выводим соединения с цветом
+        
         auto connections = getAllConnections();
-        printConnections(connections, true); // use_color = true
+        printConnections(connections, true);
 
         // Статистика
         auto stats = getConnectionStatistics();
@@ -443,7 +442,6 @@ void ConnectionMonitor::realTimeMonitoring(int duration_second, int refresh_inte
 
         cout << "\nNext update in " << refresh_interval << " seconds..." << endl;
 
-        // Ждем перед следующим обновлением
         this_thread::sleep_for(chrono::seconds(refresh_interval));
     }
 
@@ -518,17 +516,16 @@ map<string, int> ConnectionMonitor::getConnectionStatistics()
 {
     auto all_connections = getAllConnections();
     map<string, int> stats;
-    // статистика по протоколам
+    
     stats["TCP"] = filterByProtocol(all_connections, "TCP").size();
     stats["UDP"] = filterByProtocol(all_connections, "UDP").size();
-    // статистика по состояниям
 
     auto tcp_connections = filterByProtocol(all_connections, "TCP");
     for (const auto &conn : tcp_connections)
     {
         stats[conn.state]++;
     }
-    // общее количество
+    
     stats["TOTAL"] = all_connections.size();
     return stats;
 }

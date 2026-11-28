@@ -52,18 +52,18 @@ void showMenu(ConnectionMonitor &monitor)
         printDelay("===TCP CONNECTION===");
 
         auto tcp_connections = monitor.filterByProtocol(all_connections, "TCP");
-        monitor.printConnections(tcp_connections, true); // С цветом
+        monitor.printConnections(tcp_connections, true);
     }
     else if ((choiceUser == "UDP") || (choiceUser == "udp") || (choiceUser == "2"))
     {
         cout << "=== UDP CONNECTIONS ===" << endl;
         auto udp_connections = monitor.filterByProtocol(all_connections, "UDP");
-        monitor.printConnections(udp_connections, true); // С цветом
+        monitor.printConnections(udp_connections, true);
     }
     else if ((choiceUser == "All") || (choiceUser == "all") || (choiceUser == "3"))
     {
         cout << "=== ALL CONNECTIONS ===" << endl;
-        monitor.printConnections(all_connections, true); // С цветом
+        monitor.printConnections(all_connections, true);
     }
     else if ((choiceUser == "port") || (choiceUser == "Port") || (choiceUser == "4"))
     {
